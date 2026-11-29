@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -71,7 +73,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
       if (!mounted) return;
 
-      await showDialog<void>(
+      final navigator = Navigator.of(context);
+      final goToList = await showDialog<bool>(
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
@@ -84,24 +87,35 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             ),
             actions: [
               TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                  _formKey.currentState!.reset();
-
-                  setState(() {
-                    _title = '';
-                    _description = '';
-                    _techStack = '';
-                    _projectUrl = '';
-                    _projectImageUrl = '';
-                  });
-                },
-                child: const Text('OK'),
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Tambah Lagi'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Lihat Daftar'),
               ),
             ],
           );
         },
       );
+
+      if (!mounted) return;
+
+      if (goToList == true) {
+        navigator.pop();
+        navigator.push(
+          MaterialPageRoute(builder: (context) => const ProjectListScreen()),
+        );
+      } else {
+        _formKey.currentState!.reset();
+        setState(() {
+          _title = '';
+          _description = '';
+          _techStack = '';
+          _projectUrl = '';
+          _projectImageUrl = '';
+        });
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
 
@@ -111,8 +125,16 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sesi berakhir. Silakan login kembali.'),
+          SnackBar(
+            content: const Text('Sesi berakhir. Silakan login kembali.'),
+            action: SnackBarAction(
+              label: 'LOGIN',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                );
+              },
+            ),
           ),
         );
       } else {
