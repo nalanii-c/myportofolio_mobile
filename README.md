@@ -1,4 +1,6 @@
-﻿#  Personal Portfolio Website - Django
+![CI](https://github.com/nalanii-c/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
+
+#  Personal Portfolio Website - Django
 
 [![Status](https://img.shields.io/badge/Status-Completed-success?style=flat-square)](https://img.shields.io/badge/Status-Completed-success?style=flat-square)
 [![Django](https://img.shields.io/badge/Django-5.x-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
@@ -101,4 +103,3 @@ Selama mengerjakan Assignment 8, aku menggunakan AI untuk membantu memahami kons
 - **Evaluasi:** aku memeriksa solusi yang diberikan AI dengan menjalankan aplikasi, mencoba validasi secara langsung, menjalankan flutter test, dan flutter analyze.
 
 Melalui tugas ini, aku belajar bahwa AI dapat membantu proses pengembangan, tetapi aku tetap perlu memahami, memeriksa, dan menguji kode secara mandiri.
-
