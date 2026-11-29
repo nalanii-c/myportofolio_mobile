@@ -1,6 +1,6 @@
 ﻿![CI](https://github.com/nalanii-c/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
 
-#  Personal Portfolio Website - Django
+#  Personal Portfolio Mobile - Flutter
 
 [![Status](https://img.shields.io/badge/Status-Completed-success?style=flat-square)](https://img.shields.io/badge/Status-Completed-success?style=flat-square)
 [![Django](https://img.shields.io/badge/Django-5.x-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
