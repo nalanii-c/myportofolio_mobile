@@ -1,4 +1,4 @@
-![CI](https://github.com/nalanii-c/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
+﻿![CI](https://github.com/nalanii-c/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
 
 #  Personal Portfolio Website - Django
 
@@ -18,6 +18,41 @@
 | **Kelas** | PBP A |
 | **Program Studi** | Sistem Informasi |
 | **Hobi** | Coding & Ice Skating |
+
+---
+## Cara Menjalankan Project
+
+1. Clone repository:
+```bash
+git clone https://github.com/nalanii-c/myportofolio_mobile.git
+cd myportofolio_mobile
+```
+
+2. Install dependencies:
+```bash
+flutter pub get
+```
+
+3. Generate file JSON serialization:
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+4. Jalankan aplikasi dengan backend deployment:
+```bash
+flutter run --dart-define=API_BASE_URL=https://khalisha-nalani-myportofolio.pws.cs.ui.ac.id
+```
+
+Kalau menggunakan backend lokal, konfigurasi `API_BASE_URL` bisa disesuaikan:
+
+- Android Emulator: `http://10.0.2.2:8000`
+- Chrome: `http://localhost:8000`
+
+### Backend
+
+- Repository Django: https://github.com/nalanii-c/myportofolio
+- Backend URL: https://khalisha-nalani-myportofolio.pws.cs.ui.ac.id
+- API Base URL: `https://khalisha-nalani-myportofolio.pws.cs.ui.ac.id/api/v1/`
 
 ---
 
@@ -82,9 +117,46 @@ Pada project ini, Navigator.push() digunakan untuk membuka halaman Add Project d
 
 Example, tahun 20ab ditolak cuz tdk memiliki format empat digit angka. Dengan memilih jenis input atau keyboard angka belum cukup karena pengguna masih mungkin memasukkan data yang tidak sesuai aturan. Maka dari itu, validasi tetap diperlukan untuk memastikan data akurat.
 
-## – AI Disclosure
+---
 
-Assignment 7 -  Basic Flutter 
+## Assignment 9 - API Integration, JSON Serialization, and CI/CD
+
+1. JSON Serialization
+
+Di project ini aku menggunakan @JsonSerializable untuk membantu proses mengubah object Dart menjadi JSON dan sebaliknya. Aku juga menggunakan FieldRename.snake supaya nama atribut yang awalnya camelCase bisa otomatis berubah menjadi snake_case sesuai format dari backend. Contohnya, techStack menjadi tech_stack.
+
+Untuk atribut id, aku menggunakan @JsonKey(includeToJson: false) supaya ID tidak ikut dikirim ketika membuat project baru. Soalnya ID akan dibuat langsung oleh backend, jadi aplikasi cukup mengirim data project yang diperlukan saja.
+
+2. FutureBuilder dan ApiException
+
+Aku menggunakan FutureBuilder untuk menampilkan data project dari API. Futurenya aku inisialisasi di initState() supaya request tidak dijalankan berulang kali setiap widget mengalami rebuild.
+
+Di dalam FutureBuilder, aku mengatur beberapa kondisi seperti loading, error, data kosong, dan ketika data berhasil ditampilkan. Aku juga menggunakan ApiException di ApiClient untuk menangani response yang status HTTPnya bukan 2xx. Jadi, kalau request gagal, aplikasi bisa mengetahui status errornya dan menampilkan pesan yang sesuai, bukan menganggap data tersebut kosong.
+
+3. SessionAuthentication dan TokenAuthentication
+
+SessionAuthentication menggunakan session dan cookie dari server untuk mengenali pengguna yang sudah login. Biasanya metode ini digunakan pada aplikasi web yang menggunakan sistem login Django.
+
+Sedangkan TokenAuthentication menggunakan token yang dikirim melalui header Authorization: Token <key>. Di aplikasi Flutter ini aku menggunakan TokenAuthentication karena request dikirim langsung melalui ApiClient dan menggunakan token untuk mengakses endpoint yang membutuhkan login.
+
+Jadi, SessionAuthentication tetap bisa digunakan untuk website Django, sedangkan TokenAuthentication digunakan untuk komunikasi dari aplikasi mobile.
+
+4. CI/CD dan File Generated
+
+Di project ini aku menggunakan GitHub Actions untuk menjalankan pengecekan aplikasi secara otomatis. Job build menggunakan very_good_workflows untuk membantu menjalankan proses seperti formatting, analyze, dan testing.
+
+Setelah job tersebut berhasil, job build_apk akan dijalankan untuk membuat APK release menggunakan perintah flutter build apk --release. Setelah itu, file APK diunggah dengan nama artefak app-release-apk, sehingga bisa diunduh dari GitHub Actions.
+
+Untuk file .g.dart, aku memasukkannya ke .gitignore karena file tersebut merupakan hasil generate dari build_runner. Jadi, file-nya tidak perlu dimasukkan ke repository karena bisa dibuat ulang menggunakan perintah:
+
+dart run build_runner build --delete-conflicting-outputs
+
+Dengan begitu, CI tetap bisa menghasilkan file yang dibutuhkan sebelum aplikasi diperiksa dan di-build.
+
+---
+## AI Disclosure
+
+## Assignment 7 -  Basic Flutter 
 Selama mengerjakan tugas ini, aku menggunakan AI untuk membantu memahami materi Flutter dan mencari solusi ketika mengalami error.
 
 - **Bantuan:** Memahami widget, memisahkan file, dan memperbaiki konfigurasi Flutter.
@@ -93,7 +165,7 @@ Selama mengerjakan tugas ini, aku menggunakan AI untuk membantu memahami materi 
 
 Dari proses ini, aku belajar bahwa AI bisa membantu, tetapi aku tetap perlu memahami kode yang digunakan.
 
-Assignment 8 - Flutter Navigation, Layouts, Forms, and Input Elements
+## Assignment 8 - Flutter Navigation, Layouts, Forms, and Input Elements
 Selama mengerjakan Assignment 8, aku menggunakan AI untuk membantu memahami konsep Flutter dan menyelesaikan kendala dalam implementasi.
 
 - **Bantuan:** Memahami navigasi menggunakan Navigator, penggunaan Drawer, pembuatan Form, validasi input, AlertDialog, dan widget testing.
@@ -103,3 +175,14 @@ Selama mengerjakan Assignment 8, aku menggunakan AI untuk membantu memahami kons
 - **Evaluasi:** aku memeriksa solusi yang diberikan AI dengan menjalankan aplikasi, mencoba validasi secara langsung, menjalankan flutter test, dan flutter analyze.
 
 Melalui tugas ini, aku belajar bahwa AI dapat membantu proses pengembangan, tetapi aku tetap perlu memahami, memeriksa, dan menguji kode secara mandiri.
+
+## Assigment 9 - API Integration, JSON Serialization, and CI/CD
+Selama mengerjakan Assignment 9, aku menggunakan AI untuk membantu memahami integrasi API Flutter dengan Django dan mencari solusi ketika mengalami error.
+
+- **Bantuan:** Membantu memahami JSON serialization, penggunaan API, authentication menggunakan token, dan konfigurasi GitHub Actions.
+
+- **Kendala:** Awalnya aku masih cukup bingung mengatur koneksi antara Flutter dan backend Django, terutama pada penggunaan base URL dan token ketika mengirim data.
+
+- **Evaluasi:** Aku tetap mencoba menjalankan aplikasi, memeriksa kode dengan flutter analyze, menjalankan flutter test, dan memastikan GitHub Actions berhasil membuat APK release.
+
+Dari tugas ini, aku jadi lebih memahami bagaimana aplikasi Flutter mengambil dan mengirim data ke backend. Aku juga belajar bahwa proses development tidak hanya berhenti ketika aplikasi berhasil dijalankan, tetapi perlu dilakukan testing dan pengecekan secara otomatis juga.
