@@ -23,16 +23,45 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
 
-  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  Uri _uri(String section) {
+    final cleanSection = section.replaceAll('/', '');
+    return Uri.parse('$baseUrl/api/v1/$cleanSection/');
+  }
 
-  Future<List<Project>> getProjects() async {
+  /// Sends a public GET request to /api/v1/<section>/
+  Future<dynamic> getSection(String section) async {
     final response = await _client.get(
-      _uri('/api/v1/projects/'),
+      _uri(section),
       headers: const {'Accept': 'application/json'},
     );
-    _ensureSuccess(response);
 
-    final decoded = jsonDecode(response.body) as List<dynamic>;
+    _ensureSuccess(response);
+    return jsonDecode(response.body);
+  }
+
+  /// Sends an authenticated POST request to /api/v1/<section>/
+  Future<dynamic> postSection(
+    String section,
+    Map<String, dynamic> data, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri(section),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(data),
+    );
+
+    _ensureSuccess(response);
+    return jsonDecode(response.body);
+  }
+
+  Future<List<Project>> getProjects() async {
+    final decoded = await getSection('projects') as List<dynamic>;
+
     return decoded
         .map((item) => Project.fromJson(item as Map<String, dynamic>))
         .toList();
@@ -42,30 +71,25 @@ class ApiClient {
     Project project, {
     required String token,
   }) async {
-    final response = await _client.post(
-      _uri('/api/v1/projects/'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-      },
-      body: jsonEncode(project.toJson()),
-    );
-    _ensureSuccess(response);
+    final decoded = await postSection(
+      'projects',
+      project.toJson(),
+      token: token,
+    ) as Map<String, dynamic>;
 
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return Project.fromJson(decoded);
   }
 
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
-      _uri('/api/v1/auth/token/'),
+      _uri('auth/token'),
       headers: const {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
       },
       body: jsonEncode({'username': username, 'password': password}),
     );
+
     _ensureSuccess(response);
 
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -74,9 +98,10 @@ class ApiClient {
 
   Future<void> logout({required String token}) async {
     final response = await _client.post(
-      _uri('/api/v1/auth/logout/'),
+      _uri('auth/logout'),
       headers: {'Authorization': 'Token $token'},
     );
+
     _ensureSuccess(response);
   }
 
@@ -84,6 +109,7 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return;
     }
+
     throw ApiException(response.statusCode, response.body);
   }
 }
